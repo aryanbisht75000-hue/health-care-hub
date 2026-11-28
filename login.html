@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #f8fafc;
+    background:
+      radial-gradient(ellipse at top left, #263f5c 0%, transparent 45%),
+      linear-gradient(135deg, #0b1220, #142238 60%, #101827);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    background: linear-gradient(145deg, #1d2d43, #172438);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    animation: cardAppear 0.5s ease-out;
+  }
+
+  @keyframes cardAppear {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  h1 {
+    color: #a3e635;
+    text-align: center;
+    margin: 0 0 10px;
+    font-size: 2rem;
+    letter-spacing: -0.7px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #c4d0df;
+    margin: 0 0 30px;
+    line-height: 1.6;
+  }
+
+  label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #40516a;
+    border-radius: 11px;
+    background: #101c2d;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  input::placeholder {
+    color: #94a3b8;
+  }
+
+  input:focus {
+    border-color: #a3e635;
+    box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.13);
+  }
+
+  button {
+    width: 100%;
+    margin-top: 26px;
+    padding: 15px;
+    border: none;
+    border-radius: 11px;
+    background: #a3e635;
+    color: #14200b;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+
+  button:hover {
+    background: #bef264;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(163, 230, 53, 0.18);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #bef264;
+    outline-offset: 4px;
+  }
+
+  #message {
+    text-align: center;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    font-size: 0.92rem;
+  }
+
+  .footer {
+    margin: 25px 0 0;
+    text-align: center;
+    color: #c4d0df;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  a {
+    color: #a3e635;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: #bef264;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 30px 23px;
+      border-radius: 19px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+
+
+</head>
+<body>
+  <main class="card">
+    <h1>Healthcare Hub</h1>
+    <p class="subtitle">Welcome back! Please log in.</p>
+
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password"
+             autocomplete="current-password" required>
+
+      <button type="submit">Log In</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="footer">
+      Don't have an account?
+      <a href="register.html">Create one</a>
+    </p>
+  </main>
+
+  <script>
+   
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const message = document.getElementById("message");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  message.style.color = "#2458a6";
+  message.textContent = "Checking your account...";
+
+  try {
+    const response = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Login failed.");
+    }
+
+    message.style.color = "green";
+    message.textContent = "Login successful! Opening dashboard...";
+
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent =
+      error.message === "Failed to fetch"
+        ? "Cannot reach the backend. Check that the server is running."
+        : error.message;
+  }
+});
+</script>

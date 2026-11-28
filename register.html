@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | Healthcare Hub</title>
+  
+ <style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --accent: #9bea62;
+    --accent-hover: #b1f47e;
+    --text: #f4f8fb;
+    --muted: #bdcbd2;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at top, #244650 0%, transparent 55%),
+        linear-gradient(135deg, #0b1d2a, #12313b 55%, #1c4650);
+}
+
+.card {
+    width: 100%;
+    max-width: 450px;
+    padding: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.25);
+}
+
+h1 {
+    margin: 0 0 10px;
+    color: #153544;
+    text-align: center;
+    font-size: clamp(1.8rem, 5vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.subtitle {
+    margin: 0 0 26px;
+    color: #667782;
+    text-align: center;
+    font-size: 1rem;
+}
+
+label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #243945;
+    font-size: 0.94rem;
+    font-weight: 650;
+}
+
+input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d4dee3;
+    border-radius: 10px;
+    background: #f9fbfc;
+    color: #172c37;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: #5a9b6a;
+    box-shadow: 0 0 0 3px rgba(155, 234, 98, 0.25);
+    background: #fff;
+}
+
+button {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 24px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #8ed957;
+    color: #173321;
+    font-size: 1rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background: #a8eb76;
+    transform: translateY(-1px);
+}
+
+button:focus-visible {
+    outline: 3px solid #426c37;
+    outline-offset: 3px;
+}
+
+#message {
+    margin-top: 14px;
+    text-align: center;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    margin: 22px 0 0;
+    color: #60717b;
+    text-align: center;
+    font-size: 0.94rem;
+    line-height: 1.6;
+}
+
+a {
+    color: #287548;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .card {
+        padding: 26px 20px;
+        border-radius: 16px;
+    }
+
+    label {
+        margin-top: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
+
+
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Healthcare Hub</h1>
+    <p class="subtitle">Create your account</p>
+
+    <form id="registerForm">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text"
+             autocomplete="name" required maxlength="100">
+
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email"
+             autocomplete="email" required maxlength="150">
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="new-password" required minlength="8">
+
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" name="confirmPassword"
+             type="password" autocomplete="new-password"
+             required minlength="8">
+
+      <button type="submit">Create Account</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="footer">
+      Already have an account?
+      <a href="login.html">Log in</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        message.style.color = "red";
+        return;
+      }
+
+      message.textContent = "Connecting to server...";
+      message.style.color = "#2458a6";
+
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/auth/register",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Registration failed.");
+        }
+
+        message.textContent =
+          data.message || "Account created successfully!";
+        message.style.color = "green";
+        form.reset();
+      } catch (error) {
+        message.textContent =
+          error.message === "Failed to fetch"
+            ? "Cannot reach the backend. Make sure your server is running."
+            : error.message;
+        message.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
